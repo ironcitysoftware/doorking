@@ -19,10 +19,12 @@
 
 package doorking;
 
+import java.awt.*;
 import java.io.File;
 import java.io.IOException;
 import java.net.InetAddress;
 import java.net.InterfaceAddress;
+import java.net.URI;
 import java.security.GeneralSecurityException;
 import java.util.Collections;
 import java.util.List;
@@ -105,13 +107,14 @@ public class GoogleRetriever {
         config.getClientSecret(),
         Collections.singleton(SheetsScopes.SPREADSHEETS_READONLY))
             .setDataStoreFactory(dataStoreFactory)
+            .setAccessType("offline")
             .build();
     final LocalServerReceiver receiver = new LocalServerReceiver.Builder().build();
     AuthorizationCodeInstalledApp app = new AuthorizationCodeInstalledApp(flow, receiver) {
       @Override
       protected void onAuthorization(AuthorizationCodeRequestUrl authorizationUrl) throws IOException {
         String url = authorizationUrl.build();
-        new ProcessBuilder("C:\\Program Files\\Mozilla Firefox\\firefox.exe", "-new-window", url).start();
+        Desktop.getDesktop().browse(URI.create(url));
       }
     };
     return app.authorize(config.getGoogleUsername());

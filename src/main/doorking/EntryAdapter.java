@@ -75,6 +75,8 @@ public class EntryAdapter {
   private static final int COLUMN_DEVICE_NUMBER5 = 10;  // K
   private static final int COLUMN_DEVICE_NUMBER6 = 11;  // L
 
+  private static final int MAX_DOORKING_VENDOR_NAME_LENGTH = 15;
+
   private List<Entry> getResidentEntry(List<Object> row,
       Map<EntryCodeType, Integer> securityLevelMap) {
     int key = Objects.hash(row.get(COLUMN_STREET), row.get(COLUMN_HOUSE_NUMBER));
@@ -188,7 +190,10 @@ public class EntryAdapter {
     // || entryCode.type == EntryCodeType.DELIVERY,
     // "Permanent entry code for vendor " + name);
     Entry.Builder builder = Entry.newBuilder();
-    builder.setDirectoryDisplayName(name);
+    String shortenedName = name.length() > MAX_DOORKING_VENDOR_NAME_LENGTH
+        ? name.substring(0, MAX_DOORKING_VENDOR_NAME_LENGTH)
+        : name;
+    builder.setDirectoryDisplayName(shortenedName.trim());
     builder.setEntryCode(entryCode.code);
     builder.setSecurityLevel(securityLevelMap.get(entryCode.type));
     builder.markVendor();
